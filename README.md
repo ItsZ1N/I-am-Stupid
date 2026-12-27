@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./logo.svg" width="150" alt="Gift box logo">
+<a href="https://itsz1n.github.io/I-am-Stupid/"><img src="./logo.svg" width="150" alt="Play I Am Stupid"></a>
 
 # I Am Stupid
 
@@ -13,7 +13,7 @@ A 3D space gift-box experience in a single HTML file.
 ![Build](https://img.shields.io/badge/BUILD-NOT_REQUIRED-2b2b2b?style=for-the-badge&labelColor=0d0d0d)
 ![File](https://img.shields.io/badge/SIZE-ONE_FILE-2b2b2b?style=for-the-badge&labelColor=0d0d0d)
 
-[**Play Now**](https://itsz1n.github.io/REPO-NAME/) · [Preview](#-preview) · [Features](#-features) · [How to Play](#-how-to-play) · [Run Locally](#-run-locally) · [Support](#-support)
+[**Play Now**](https://itsz1n.github.io/I-am-Stupid/) · [Preview](#-preview) · [Features](#-features) · [How to Play](#-how-to-play) · [Run Locally](#-run-locally) · [Support](#-support)
 
 </div>
 
@@ -21,11 +21,11 @@ A 3D space gift-box experience in a single HTML file.
 
 ## 🎬 Preview
 
-<a href="https://itsz1n.github.io/REPO-NAME/"><img src="./banner.svg" width="100%" alt="I Am Stupid animated banner"></a>
+<a href="https://itsz1n.github.io/I-am-Stupid/"><img src="./banner.svg" width="100%" alt="I Am Stupid animated banner"></a>
 
 ## ✨ Features
 
-| | |
+| Feature | What you get |
 |---|---|
 | 🎁 **Real 3D gift box** | Glossy wrap, satin ribbons and a sculpted bow |
 | 🧑‍🚀 **Space crew** | A floating astronaut, **Cheems** the space dog and a curious alien |
