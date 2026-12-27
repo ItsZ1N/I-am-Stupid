@@ -4,8 +4,7 @@
 
 # I Am Stupid
 
-**Check before opening it — whether it's already been opened.**<br>
-A 3D space gift-box experience in a single HTML file.
+**ᴄʜᴇᴄᴋ ʙᴇꜰᴏʀᴇ ᴏᴘᴇɴ ɪᴛ 🎁 ᴡʜᴇᴛʜᴇʀ ɪᴛ'ꜱ ᴀʟʀᴇᴀᴅʏ ʙᴇᴇɴ ᴏᴘᴇɴᴇᴅ 🧐.**
 
 ![Release](https://img.shields.io/badge/RELEASE-V1.0-ffffff?style=for-the-badge&labelColor=0d0d0d)
 ![Platform](https://img.shields.io/badge/PLATFORM-ANY_BROWSER-2b2b2b?style=for-the-badge&labelColor=0d0d0d)
