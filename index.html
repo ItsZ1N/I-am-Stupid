@@ -55,6 +55,9 @@ footer a{pointer-events:auto;display:inline-block;padding:6px 8px;margin:-6px 0;
 @keyframes jig{25%{rotate:-18deg}75%{rotate:18deg}}
 footer>i{animation:wave 1.8s ease-in-out infinite,silver 3s ease-in-out infinite;opacity:.6}
 @keyframes silver{0%,100%{color:#fff;text-shadow:none}50%{color:#8d93a1;text-shadow:none}}
+footer i,footer>i{animation:wave 1.8s ease-in-out infinite;text-shadow:none;will-change:transform}
+footer>i{color:#d5d8e0}
+footer a i{color:#ffd000}
 </style>
 </head>
 <body>
@@ -73,14 +76,15 @@ footer>i{animation:wave 1.8s ease-in-out infinite,silver 3s ease-in-out infinite
 </script>
 <script>
 const $=id=>document.getElementById(id),T=window.THREE;
+const lite=({clearcoat,clearcoatRoughness,...p})=>new T.MeshStandardMaterial(p);
 {const L=(t,o)=>[...t].map((c,i)=>`<i style="animation-delay:${(i+o)*.09}s">${c===' '?'&nbsp;':c}</i>`).join('');
 document.querySelector('footer').innerHTML=L('Made by ',0)+`<a href="https://github.com/ItsZ1N" target="_blank" rel="noopener" aria-label="Z1N on GitHub">${L('Z1N',8)}</a>`;}
 if(!T)$('hint').textContent='3D engine did not load. Check your connection and refresh.';
 /* ---------- renderer, lights, studio reflections ---------- */
-const R=new T.WebGLRenderer({antialias:true,alpha:true});
-R.setPixelRatio(Math.min(devicePixelRatio,2));
+const R=new T.WebGLRenderer({antialias:devicePixelRatio<2,alpha:true,powerPreference:'high-performance'});
+let ratio=Math.min(devicePixelRatio,1.5),slow=0,frames=0,prev=0;R.setPixelRatio(ratio);
 R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;
-R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+R.shadowMap.enabled=false;R.shadowMap.type=T.PCFSoftShadowMap;
 const cv=R.domElement;cv.tabIndex=0;cv.setAttribute('aria-label','Pull the string to open the gift box');
 document.body.prepend(cv);
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(35,1,.1,60);
@@ -94,12 +98,13 @@ const hemi=new T.HemisphereLight(0xffffff,0x222222,.35);scene.add(hemi);
 const sun=new T.DirectionalLight(0xffffff,1.1);sun.position.set(2.5,4,3);sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);sun.shadow.radius=4;sun.shadow.bias=-.0005;
 Object.assign(sun.shadow.camera,{left:-2,right:2,top:2,bottom:-2});scene.add(sun);
-const rim=new T.PointLight(0xffffff,1.2,12);rim.position.set(-2.5,1,-2);scene.add(rim);
-const floor=new T.Mesh(new T.PlaneGeometry(20,20),new T.ShadowMaterial({opacity:.45}));
+const rim=new T.PointLight(0xffffff,1.2,12);rim.position.set(-2.5,1,-2);
+function blob(){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,10,64,64,64);g.addColorStop(0,'rgba(0,0,0,.75)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new T.CanvasTexture(c)}
+const floor=new T.Mesh(new T.PlaneGeometry(2.3,2.3),new T.MeshBasicMaterial({map:blob(),transparent:true,depthWrite:false}));
 floor.material.depthWrite=false;floor.rotation.x=-Math.PI/2;floor.position.y=-.57;floor.receiveShadow=true;scene.add(floor);
 const back=new T.DirectionalLight(0xffffff,2.2);back.position.set(-3,2,-4);scene.add(back);
 const sc=document.createElement('canvas'),sx=sc.getContext('2d');sc.id='snow';document.body.prepend(sc);
-const flakes=Array.from({length:170},()=>({x:Math.random(),y:Math.random(),r:.8+Math.random()*2.4}));
+const flakes=Array.from({length:110},()=>({x:Math.random(),y:Math.random(),r:.8+Math.random()*2.4}));
 let meteor=null,nextMeteor=2;
 function fall(t){
   const w=innerWidth,h=innerHeight;
@@ -127,10 +132,11 @@ function fall(t){
 /* ---------- gift box ---------- */
 const PAL=[[0xe0002a,0xffc400],[0x008f7a,0xff1f6b],[0x0033cc,0xffd000],[0xff5a00,0x0a1f8f],[0x8b0000,0xffe259],[0x007a22,0xff2a2a],[0x111111,0xff0f3d]];
 function rbox(w,h,d,r){
-  const g=new T.BoxGeometry(w,h,d,12,12,12),p=g.attributes.position,n=g.attributes.normal,v=new T.Vector3(),c=new T.Vector3();
+  const g=new T.BoxGeometry(w,h,d,5,5,5),p=g.attributes.position,n=g.attributes.normal,v=new T.Vector3(),c=new T.Vector3();
+  const snap=(a,s)=>{const m=s/2;return [-m,-m+r*.35,-m+r,m-r,m-r*.35,m][Math.round((a/s+.5)*5)]};
   const hw=w/2-r,hh=h/2-r,hd=d/2-r,cl=T.MathUtils.clamp;
   for(let i=0;i<p.count;i++){
-    v.fromBufferAttribute(p,i);c.set(cl(v.x,-hw,hw),cl(v.y,-hh,hh),cl(v.z,-hd,hd));
+    v.fromBufferAttribute(p,i);v.set(snap(v.x,w),snap(v.y,h),snap(v.z,d));c.set(cl(v.x,-hw,hw),cl(v.y,-hh,hh),cl(v.z,-hd,hd));
     v.sub(c).normalize();n.setXYZ(i,v.x,v.y,v.z);v.multiplyScalar(r).add(c);p.setXYZ(i,v.x,v.y,v.z);
   }
   return g;
@@ -147,13 +153,16 @@ function mesh(geo,mat,parent,x=0,y=0,z=0){
 }
 const G={wall:rbox(1,1,.06,.025),base:rbox(1,.06,1,.025),lid:rbox(1.12,.2,1.12,.05),
   wr:rbox(.17,1,.02,.008),lx:rbox(.18,.215,1.135,.008),lz:rbox(1.135,.215,.18,.008),
-  loop:new T.TorusGeometry(.2,.022,12,64),knot:new T.SphereGeometry(.085,32,24),tail:rbox(.13,.014,.34,.006),
-  ring:new T.TorusGeometry(.075,.022,16,40),bead:new T.SphereGeometry(.045,24,16)};
+  loop:new T.TorusGeometry(.2,.022,8,32),knot:new T.SphereGeometry(.085,18,12),tail:rbox(.13,.014,.34,.006),
+  ring:new T.TorusGeometry(.075,.022,8,24),bead:new T.SphereGeometry(.045,14,10)};
 const cord=new T.MeshStandardMaterial({color:0xffe6a0,metalness:.8,roughness:.25,emissive:0x664400});
+const MATS={};
 function make(i){
-  const [w,r]=PAL[(i-1)%PAL.length],map=paper(w);
-  const pm=new T.MeshPhysicalMaterial({map,roughness:.45,metalness:.05,clearcoat:.35,clearcoatRoughness:.2,envMapIntensity:.25,toneMapped:false});
-  const rm=new T.MeshPhysicalMaterial({color:new T.Color(r).convertSRGBToLinear(),roughness:.3,metalness:.55,clearcoat:.4,envMapIntensity:.8,toneMapped:false});
+  const id=(i-1)%PAL.length,[w,r]=PAL[id];
+  const [map,pm,rm]=MATS[id]||(MATS[id]=(()=>{const map=paper(w);
+  const pm=lite({map,roughness:.45,metalness:.05,clearcoat:.35,clearcoatRoughness:.2,envMapIntensity:.25,toneMapped:false});
+  const rm=lite({color:new T.Color(r).convertSRGBToLinear(),roughness:.3,metalness:.55,clearcoat:.4,envMapIntensity:.8,toneMapped:false});
+  return [map,pm,rm]})());
   const g=new T.Group(),walls=[];
   mesh(G.base,pm,g,0,-.5);
   for(let k=0;k<4;k++){
@@ -177,11 +186,11 @@ function make(i){
 function pull3d(g,p){
   const u=g.userData,end=new T.Vector3(.24,.12-p*.45,.68+p*.25);
   const path=new T.CatmullRomCurve3([new T.Vector3(0,.7,0),new T.Vector3(.13,.66,.36),new T.Vector3(.22,.55,.62),end]);
-  u.string.geometry.dispose();u.string.geometry=new T.TubeGeometry(path,32,.014,8);
+  u.string.geometry.dispose();u.string.geometry=new T.TubeGeometry(path,16,.014,6);
   u.tag.position.copy(end);
 }
 function drop(g){
-  scene.remove(g);const u=g.userData;u.map.dispose();u.mats.forEach(m=>m.dispose());u.string.geometry.dispose();
+  scene.remove(g);const u=g.userData;u.string.geometry.dispose();
 }
 
 /* ---------- tweens and confetti ---------- */
@@ -191,7 +200,7 @@ const out=k=>1-Math.pow(1-k,3),elastic=k=>k===1?1:1-Math.pow(2,-9*k)*Math.cos(k*
 const bit=new T.PlaneGeometry(.05,.09),bitM=PAL.flat().map(c=>new T.MeshStandardMaterial({color:c,side:T.DoubleSide,metalness:.6,roughness:.3}));
 let bits=[];
 function burst(c){
-  while(c--&&bits.length<250){
+  while(c--&&bits.length<80){
     const m=new T.Mesh(bit,bitM[Math.random()*bitM.length|0]),a=Math.random()*6.28,s=.01+Math.random()*.035;
     m.userData=new T.Vector3(Math.cos(a)*s,.03+Math.random()*.06,Math.sin(a)*s);scene.add(m);bits.push(m);
   }
@@ -260,12 +269,12 @@ function dodge(e){
 addEventListener('pointermove',e=>{const r=runner.getBoundingClientRect();if(Math.hypot(e.clientX-r.x-r.width/2,e.clientY-r.y-r.height/2)<80)dodge(e)});
 
 /* ---------- astronaut, dog, alien ---------- */
-const phys=(color,roughness=.35,metalness=.1,clearcoat=.8)=>new T.MeshPhysicalMaterial({color,roughness,metalness,clearcoat,clearcoatRoughness:.15});
+const phys=(color,roughness=.35,metalness=.1,clearcoat=.8)=>lite({color,roughness,metalness,clearcoat,clearcoatRoughness:.15});
 const suit=phys(0x15171d,.34,.55),pale=phys(0xe8ecf4,.38),orange=phys(0xff5a1f),blue=phys(0x1f7dff),steel=phys(0xaab4c8,.22,.9),
   gold=phys(0xffb52e,.04,1,1),black=phys(0x050508,.06,.3,1),fur=phys(0xd98e3a,.75,0,0),brown=phys(0x8a4f1d,.8,0,0),pink=phys(0xff6f91),green=Object.assign(phys(0x0cb31f,.45,.1,.3),{toneMapped:false,envMapIntensity:.35}),shine=new T.MeshBasicMaterial({color:0xffffff}),
-  glass=new T.MeshPhysicalMaterial({color:0xcfe8ff,transparent:true,opacity:.16,roughness:0,metalness:.6,clearcoat:1,depthWrite:false});
-const ball=new T.SphereGeometry(1,40,28),tube=new T.CylinderGeometry(1,1,1,28),hoop=new T.TorusGeometry(1,.16,14,40);
-const torso=new T.LatheGeometry([[0,-.3],[.15,-.29],[.19,-.2],[.175,-.08],[.235,.07],[.23,.15],[.14,.22],[0,.23]].map(p=>new T.Vector2(p[0],p[1])),40);
+  glass=lite({color:0xcfe8ff,transparent:true,opacity:.16,roughness:0,metalness:.6,clearcoat:1,depthWrite:false});
+const ball=new T.SphereGeometry(1,20,14),tube=new T.CylinderGeometry(1,1,1,14),hoop=new T.TorusGeometry(1,.16,8,24);
+const torso=new T.LatheGeometry([[0,-.3],[.15,-.29],[.19,-.2],[.175,-.08],[.235,.07],[.23,.15],[.14,.22],[0,.23]].map(p=>new T.Vector2(p[0],p[1])),20);
 function part(p,geo,m,x,y,z,a=1,b=a,c=a){const o=mesh(geo,m,p,x,y,z);o.scale.set(a,b,c);return o}
 const ring=(p,m,y,r)=>{part(p,hoop,m,0,y,0,r,r,r).rotation.x=Math.PI/2};
 function group(p,x=0,y=0,z=0){const g=new T.Group();g.position.set(x,y,z);p.add(g);return g}
@@ -280,7 +289,7 @@ function body(m,trim,glove){
   mesh(rbox(.21,.14,.07,.025),steel,g,0,.03,.18);
   [orange,blue,green].forEach((c,i)=>part(g,ball,c,(i-1)*.055,.04,.22,.018));
   mesh(rbox(.38,.44,.17,.07),pale,g,0,.01,-.22);[-1,1].forEach(k=>part(g,tube,steel,k*.11,.02,-.33,.055,.36,.055));
-  [-1,1].forEach(k=>mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[k*.1,-.02,.2],[k*.27,-.1,.13],[k*.17,.02,-.2]].map(v=>new T.Vector3(...v))),24,.018,10),trim,g));
+  [-1,1].forEach(k=>mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[k*.1,-.02,.2],[k*.27,-.1,.13],[k*.17,.02,-.2]].map(v=>new T.Vector3(...v))),12,.018,6),trim,g));
   const arm=k=>{
     const a=limb(g,k*.26,.1,.067,m,trim),h=group(a.el,0,-.18);part(h,ball,glove,0,0,0,.075,.07,.06);
     part(h,ball,glove,-k*.065,0,.02,.028,.045,.028);[-1,0,1].forEach(j=>part(h,ball,glove,j*.038,-.062,0,.023,.032,.026));a.hand=h;return a;
@@ -338,7 +347,7 @@ const after=(ms,f)=>jobs.push(setTimeout(f,ms));
 function hush(){jobs.forEach(clearTimeout);jobs=[];says.forEach(o=>o.el.remove());says=[];act='';sceneName=''}
 function say(o,text,ms=2400){
   const el=document.createElement('div');el.className='say';el.textContent=text;document.body.append(el);
-  const item={o,el};says.push(item);
+  const item={o,el,w:el.offsetWidth,h:el.offsetHeight};says.push(item);
   setTimeout(()=>{el.remove();says=says.filter(q=>q!==item)},ms);
 }
 const JOKES={10:['wave','I told a joke in space. No reaction. No atmosphere.'],
@@ -462,9 +471,9 @@ function live(now){
     e.fl.visible=two;e.l.hand.visible=!two;if(two){e.l.rotation.set(0,0,-2-Math.sin(t*10)*.12);e.l.el.rotation.set(0,0,0)}}
   says.forEach(s=>{
     const v=s.o.userData.head.getWorldPosition(new T.Vector3());v.y+=s.o.userData.lift||.3;v.project(cam);
-    const half=s.el.offsetWidth/2+8;
+    const half=s.w/2+8;
     s.el.style.left=Math.max(half,Math.min(innerWidth-half,(v.x+1)/2*innerWidth))+'px';
-    s.el.style.top=Math.max(s.el.offsetHeight+60,(1-v.y)/2*innerHeight)+'px';
+    s.el.style.top=Math.max(s.h+60,(1-v.y)/2*innerHeight)+'px';
   });
 }
 
@@ -472,7 +481,7 @@ function live(now){
 let n=Math.min(100,Math.max(1,parseInt(new URLSearchParams(location.search).get('box'))||1));
 const size=i=>1-.5*(i-1)/99;
 let box,busy=false,grab=null,pull=0,mx=0,my=0;
-function place(g,s){g.scale.setScalar(s);g.position.y=-.57+s*.53}
+function place(g,s){floor.scale.setScalar(s);g.scale.setScalar(s);g.position.y=-.57+s*.53}
 function open(){
   if(busy||$('finale').classList.contains('on'))return;
   busy=true;unlock();$('hint').style.opacity=0;
@@ -530,7 +539,10 @@ function fit(){
 }
 addEventListener('resize',fit);fit();
 box=make(n);place(box,size(n));event(n);
+R.compile(scene,cam);
 R.setAnimationLoop(now=>{
+  const gap=now-prev;prev=now;
+  if(gap<100){slow+=gap;if(++frames===90){if(slow/frames>21&&ratio>.8){ratio=Math.max(.8,ratio-.25);R.setPixelRatio(ratio);fit()}slow=frames=0}}
   tw=tw.filter(t=>{
     const k=Math.min(1,(now-t.t)/t.dur);if(k<0)return true;
     t.fn(k);if(k<1)return true;t.done&&queueMicrotask(t.done);return false;
